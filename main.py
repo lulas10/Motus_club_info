@@ -16,32 +16,31 @@ def main() -> BoxLayout:
         Sortie : Aucune.
     """
     Window.size = (350, 700)
-    main_box: BoxLayout = BoxLayout(orientation = 'vertical')
-    main_box.add_widget(Label(text = 'Motus'))
+    ecran: BoxLayout = BoxLayout(orientation = 'vertical')
+    ecran.add_widget(Label(text = 'Motus'))
     for _ in range(6):
-        try_label: BoxLayout = BoxLayout(orientation = 'horizontal')
-        cases = [Button(disabled = True) for _ in range(5)]
-        for _, case in enumerate(cases):
-            try_label.add_widget(case)
-        main_box.add_widget(try_label)
-    keyboard_label: BoxLayout = BoxLayout(orientation = 'vertical')
-    chaine_lettre_bouton: str = 'azertyuiopqsdfghjklmwxcvbn'
-    variant_choix_lettre: int = 0
+        ligne: BoxLayout = BoxLayout(orientation = 'horizontal')
+        for _, case in enumerate([Button(disabled = True) for _ in range(5)]):
+            ligne.add_widget(case)
+        ecran.add_widget(ligne)
+    clavier: BoxLayout = BoxLayout(orientation = 'vertical')
+    lettres: str = 'azertyuiopqsdfghjklmwxcvbn'
+    indice: int = 0
     for _ in range(2):
-        row: BoxLayout = BoxLayout(orientation = 'horizontal')
+        ligne: BoxLayout = BoxLayout(orientation = 'horizontal')
         for _ in range(10):
-            row.add_widget(Button(text = chaine_lettre_bouton[variant_choix_lettre], background_color = [0, 255, 0, 1]))
-            variant_choix_lettre += 1
-        keyboard_label.add_widget(row)
-    row: BoxLayout = BoxLayout(orientation = 'horizontal')
-    row.add_widget(Button(text = '<-', size_hint_x = 2))
+            ligne.add_widget(Button(text = lettres[indice], background_color = [0, 255, 0, 1]))
+            indice += 1
+        clavier.add_widget(ligne)
+    ligne: BoxLayout = BoxLayout(orientation = 'horizontal')
+    ligne.add_widget(Button(text = '<-', size_hint_x = 2))
     for _ in range(6):
-        row.add_widget(Button(text = chaine_lettre_bouton[variant_choix_lettre], background_color = [0, 255, 0, 1]))
-        variant_choix_lettre += 1
-    row.add_widget(Button(text = 'Valider', size_hint_x = 2))
-    keyboard_label.add_widget(row)
-    main_box.add_widget(keyboard_label)
-    return main_box
+        ligne.add_widget(Button(text = lettres[indice], background_color = [0, 255, 0, 1]))
+        indice += 1
+    ligne.add_widget(Button(text = 'Valider', size_hint_x = 2))
+    clavier.add_widget(ligne)
+    ecran.add_widget(clavier)
+    return ecran
 
 if __name__ == "__main__":
     runTouchApp(main())
