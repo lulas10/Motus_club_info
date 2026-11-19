@@ -6,6 +6,7 @@ from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.uix.boxlayout import BoxLayout
 from kivy.base import runTouchApp
+from kivy.graphics import Color, Rectangle
 
 THEME: str = 'dark'
 LETTRES: str = 'azertyuiopqsdfghjklmwxcvbn'
@@ -21,10 +22,18 @@ def main() -> BoxLayout:
     Window.size = (350, 700)
     ecran: BoxLayout = BoxLayout(orientation = 'vertical')
     ecran.add_widget(Label(text = 'Motus'))
-    for _ in range(6):
+    for horizontale in range(6):
         ligne: BoxLayout = BoxLayout(orientation = 'horizontal')
-        for _, case in enumerate([Button(disabled = True) for _ in range(5)]):
-            ligne.add_widget(case)
+        for verticale in range(5):
+            texte: Label = Label(
+                text = 'A',
+                font_size = 100,
+                pos = (horizontale*70, verticale*150)
+            )
+            with texte.canvas:
+                Color(0, 1, 0, 0.25)
+                Rectangle(pos = texte.pos, size = texte.size)
+            ligne.add_widget(texte)
         ecran.add_widget(ligne)
     clavier: BoxLayout = BoxLayout(orientation = 'vertical')
     indice: int = 0
