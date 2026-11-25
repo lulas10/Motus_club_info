@@ -1,57 +1,101 @@
 """
     Fichier principal de la branche d'Alper pour l'application mobile Motus.
 """
+from typing import Any
 from kivy.core.window import Window
 from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.uix.boxlayout import BoxLayout
 from kivy.base import runTouchApp
-from kivy.graphics import Color, Rectangle
 
 THEME: str = 'dark'
-LETTRES: str = 'azertyuiopqsdfghjklmwxcvbn'
+CHEMIN_IMAGES: str = '.\\images_boutons\\'
+NOMBRE_ESSAIS: int = 6
+NOMBRE_LETTRES: int = 5
 
-def main() -> BoxLayout:
+class Case(Button):
     """
-        Créer la fenêtre de l'écran pour le jeu.
-
-        Entrée : Aucune.
-
-        Sortie : Aucune.
+        Est une case dans la grille des tentatives.
     """
-    Window.size = (350, 700)
-    ecran: BoxLayout = BoxLayout(orientation = 'vertical')
-    ecran.add_widget(Label(text = 'Motus'))
-    for horizontale in range(6):
-        ligne: BoxLayout = BoxLayout(orientation = 'horizontal')
-        for verticale in range(5):
-            texte: Label = Label(
-                text = 'A',
-                font_size = 100,
-                pos = (horizontale*70, verticale*150)
-            )
-            with texte.canvas:
-                Color(0, 1, 0, 0.25)
-                Rectangle(pos = texte.pos, size = texte.size)
-            ligne.add_widget(texte)
-        ecran.add_widget(ligne)
-    clavier: BoxLayout = BoxLayout(orientation = 'vertical')
-    indice: int = 0
-    for _ in range(2):
-        ligne: BoxLayout = BoxLayout(orientation = 'horizontal')
-        for _ in range(10):
-            ligne.add_widget(Button(text = LETTRES[indice], background_color = [0, 192, 192, 0.6]))
-            indice += 1
-        clavier.add_widget(ligne)
-    ligne: BoxLayout = BoxLayout(orientation = 'horizontal')
-    ligne.add_widget(Button(text = '<-', size_hint_x = 2))
-    for _ in range(6):
-        ligne.add_widget(Button(text = LETTRES[indice], background_color = [0, 192, 192, 0.6]))
-        indice += 1
-    ligne.add_widget(Button(text = 'Valider', size_hint_x = 2))
-    clavier.add_widget(ligne)
-    ecran.add_widget(clavier)
-    return ecran
+    def __init__(self, **kwargs: Any):
+        """
+            Constructeur de la classe Case.
+        """
+        super().__init__(
+            disabled = True,
+            disabled_color = (1,1,1,1),
+            font_size = '32sp',
+            **kwargs,
+        )
 
-if __name__ == "__main__":
-    runTouchApp(main())
+class Motus(BoxLayout):
+    """
+        L'écran principal du jeu.
+    """
+    def __init__(self, **kwargs: Any) -> None:
+        """
+            Constructeur de la classe Motus.
+        """
+        super().__init__(orientation='vertical', **kwargs)
+        self.ligne: int = 0
+        self.colone: int = 0
+        self.grille: list[Case] = []
+        self.add_widget(Label(text = 'Motus'))
+        for _ in range(NOMBRE_ESSAIS):
+            ligne: BoxLayout = BoxLayout(orientation = 'horizontal')
+            cases: list[Case] = [Case() for _ in range(NOMBRE_LETTRES)]
+            for case in cases:
+                ligne.add_widget(case)
+            self.grille.append(cases)
+            self.add_widget(ligne)
+        clavier: BoxLayout = BoxLayout(orientation = 'vertical', size_hint_y = 1.4)
+        chaine_lettre_bouton: list[str] = ['azertyuiop','qsdfghjklm','wxcvbn']
+        for indice, lettres in enumerate(chaine_lettre_bouton):
+            ligne = BoxLayout(orientation = 'horizontal')
+            if indice == 2:
+                ligne.add_widget(self.bouton_image('backspace', self.effacer_lettre, size_hint_x = 2))
+            for lettre in lettres:
+                ligne.add_widget(self.bouton_image(lettre, lambda _, l = lettre: self.ajouter_lettre(l)))
+            if indice == 2:
+                ligne.add_widget(self.bouton_image('valider', self.valider, size_hint_x = 2))
+            clavier.add_widget(ligne)
+        self.add_widget(clavier)
+
+    def bouton_image(self, nom: str, action: str, **kwargs: Any) -> Button:
+        """
+            Ajoute l'image dédié à la lettre du clavier.
+        """
+        bouton: Button = Button(
+            background_normal = f'{CHEMIN_IMAGES}{nom}_{THEME}.png',
+            **kwargs,
+        )
+        bouton.bind(on_press = action)
+        return bouton
+
+    def ajouter_lettre(self, lettre: str) -> None:
+        """
+            Ajoute une lettre.
+        """
+        if self.ligne < NOMBRE_ESSAIS and self.colone < NOMBRE_LETTRES:
+            self.grille[self.ligne][self.colone].text = lettre.upper()
+            self.colone += 1
+    
+    def effacer_lettre(self) -> None:
+        """
+            Efface une lettre.
+        """
+        if self.colone > 0:
+            self.colone -= 1
+            self.grille[self.ligne][self.colone].text = ''
+    
+    def valider(self) -> None:
+        """
+            Valide un mot.
+        """
+        if self.colone == NOMBRE_LETTRES:
+            self.ligne += 1
+            self.colone = 0
+
+if __name__ == '__main__':
+    Window.size = (360,800)
+    runTouchApp(Motus())
