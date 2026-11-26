@@ -8,7 +8,6 @@ from kivy.uix.label import Label
 from kivy.uix.boxlayout import BoxLayout
 from kivy.base import runTouchApp
 
-THEME: str = 'dark'
 CHEMIN_IMAGES: str = '.\\images_boutons\\'
 NOMBRE_ESSAIS: int = 6
 NOMBRE_LETTRES: int = 5
@@ -66,7 +65,7 @@ class Motus(BoxLayout):
             Ajoute l'image dédié à la lettre du clavier.
         """
         bouton: Button = Button(
-            background_normal = f'{CHEMIN_IMAGES}{nom}_{THEME}.png',
+            background_normal = f'{CHEMIN_IMAGES}{nom}_light.png',
             **kwargs,
         )
         bouton.bind(on_press = action)
@@ -79,23 +78,26 @@ class Motus(BoxLayout):
         if self.ligne < NOMBRE_ESSAIS and self.colone < NOMBRE_LETTRES:
             self.grille[self.ligne][self.colone].text = lettre.upper()
             self.colone += 1
-    
-    def effacer_lettre(self) -> None:
+
+    def effacer_lettre(self, *_) -> None:
         """
             Efface une lettre.
         """
         if self.colone > 0:
             self.colone -= 1
             self.grille[self.ligne][self.colone].text = ''
-    
-    def valider(self) -> None:
+
+    def valider(self, *_) -> None:
         """
             Valide un mot.
         """
         if self.colone == NOMBRE_LETTRES:
+            chaine: str = ''
+            for indice in range(5):
+                chaine += self.grille[self.ligne][indice].text
             self.ligne += 1
             self.colone = 0
 
 if __name__ == '__main__':
-    Window.size = (360,800)
+    Window.size = (300, 600)
     runTouchApp(Motus())
