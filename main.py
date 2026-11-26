@@ -37,7 +37,7 @@ class Motus(BoxLayout):
         """
         super().__init__(orientation='vertical', **kwargs)
         self.ligne: int = 0
-        self.colone: int = 0
+        self.colonne: int = 0
         self.grille: list[Case] = []
         self.add_widget(Label(text = 'Motus'))
         for _ in range(NOMBRE_ESSAIS):
@@ -66,6 +66,7 @@ class Motus(BoxLayout):
         """
         bouton: Button = Button(
             background_normal = f'{CHEMIN_IMAGES}{nom}_light.png',
+            background_down = f'{CHEMIN_IMAGES}{nom}_dark.png',
             **kwargs,
         )
         bouton.bind(on_press = action)
@@ -75,28 +76,38 @@ class Motus(BoxLayout):
         """
             Ajoute une lettre.
         """
-        if self.ligne < NOMBRE_ESSAIS and self.colone < NOMBRE_LETTRES:
-            self.grille[self.ligne][self.colone].text = lettre.upper()
-            self.colone += 1
+        if self.ligne < NOMBRE_ESSAIS and self.colonne < NOMBRE_LETTRES:
+            self.grille[self.ligne][self.colonne].text = lettre.upper()
+            self.colonne += 1
 
     def effacer_lettre(self, *_) -> None:
         """
             Efface une lettre.
         """
-        if self.colone > 0:
-            self.colone -= 1
-            self.grille[self.ligne][self.colone].text = ''
+        if self.colonne > 0:
+            self.colonne -= 1
+            self.grille[self.ligne][self.colonne].text = ''
 
     def valider(self, *_) -> None:
         """
             Valide un mot.
         """
-        if self.colone == NOMBRE_LETTRES:
-            chaine: str = ''
-            for indice in range(5):
-                chaine += self.grille[self.ligne][indice].text
+        if self.colonne == NOMBRE_LETTRES:
+            mot: str = ''
+            for indice in range(NOMBRE_LETTRES):
+                mot += self.grille[self.ligne][indice].text
             self.ligne += 1
-            self.colone = 0
+            self.colonne = 0
+
+    def recommencer(self) -> None:
+        """
+            Recommence une partie en enlevant tout les lettres insérés.
+        """
+        for mot in range(NOMBRE_ESSAIS):
+            for lettre in range(NOMBRE_LETTRES):
+                self.grille[mot][lettre].text = ''
+        self.ligne = 0
+        self.colonne = 0
 
 if __name__ == '__main__':
     Window.size = (300, 600)
