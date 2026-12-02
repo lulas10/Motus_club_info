@@ -16,6 +16,7 @@ class Case(Button):
         super().__init__(
             disabled = True,
             disabled_color = (1,1,1,1),
+            background_color = (1,1,1,3),
             font_size = "32sp",
             **kwargs,
         )
@@ -72,10 +73,21 @@ class Motus(BoxLayout):
     
     def valider(self, *args):
         if self.colone == NB_LETTRE:
-            self.grille[ligne][colone].background_color = [255,0,0,1]
             # A faire : vérification du mot
             self.ligne += 1
             self.colone = 0
+
+    def colo_lettre(self,liste):
+        self.colone = 0
+        for reponse in liste:
+            if reponse == 1:
+                self.grille[self.ligne][self.colone].background_color = [255,255,0,1]
+            if reponse == 2:
+                self.grille[self.ligne][self.colone].background_color = [0,255,0,1]
+            if reponse == 0:
+                self.grille[self.ligne][self.colone].background_color = [1,1,1,2]
+            self.colone += 1
+        
 
 
 
