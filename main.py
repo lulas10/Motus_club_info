@@ -8,7 +8,7 @@ from kivy.uix.label import Label
 from kivy.uix.boxlayout import BoxLayout
 from kivy.base import runTouchApp
 
-CHEMIN_IMAGES: str = '.\\images_boutons\\'
+CHEMIN_IMAGES: str = '.\\button_image\\'
 NOMBRE_ESSAIS: int = 6
 NOMBRE_LETTRES: int = 5
 
@@ -96,6 +96,7 @@ class Motus(BoxLayout):
             mot: str = ''
             for indice in range(NOMBRE_LETTRES):
                 mot += self.grille[self.ligne][indice].text
+            # Vérification si le mot écrit est le mot du jour.
             self.ligne += 1
             self.colonne = 0
 
@@ -108,6 +109,20 @@ class Motus(BoxLayout):
                 self.grille[mot][lettre].text = ''
         self.ligne = 0
         self.colonne = 0
+
+    def colorie_lettre(self, liste: list[Any]) -> None:
+        """
+            Colorie les cases des lettres en fonction de si c'est vrai.
+        """
+        self.colonne = 0
+        for reponse in liste:
+            if reponse == 0:
+                self.grille[self.ligne][self.colonne].background_color = [1,1,1,2]
+            if reponse == 1:
+                self.grille[self.ligne][self.colonne].background_color = [255,255,0,1]
+            if reponse == 2:
+                self.grille[self.ligne][self.colonne].background_color = [0,255,0,1]
+            self.colonne += 1
 
 if __name__ == '__main__':
     Window.size = (300, 600)
