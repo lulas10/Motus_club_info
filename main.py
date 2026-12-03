@@ -123,6 +123,34 @@ class Motus(BoxLayout):
             if reponse == 2:
                 self.grille[self.ligne][self.colonne].background_color = [0,255,0,1]
             self.colonne += 1
+    
+    def fin(self,type_fin):
+        """
+            Affiche un popup en cas de fin de partie
+        """
+
+        popupLayout = BoxLayout(orientation = "vertical")
+
+        if type_fin == "victoire":
+            resultat_Label = Label(text= "Tu as réussi !!!\n Reviens demain pour un nouveau mot")
+        else:
+            resultat_Label = Label(text= "Tu as perdu T_T !\n Reviens demain pour un nouveau mot")
+        
+        quit_button = Button(text = "QUIT")
+
+        popupLayout.add_widget(resultat_Label)
+        popupLayout.add_widget(quit_button)
+
+        popup = Popup(title = "FIN",
+                      content = popupLayout,
+                      size =(200, 200))
+        
+        popup.open()
+
+        quit_button.bind(on_press = self.quitter)
+
+    def quitter(*args):
+        stopTouchApp()
 
 if __name__ == '__main__':
     Window.size = (300, 600)
