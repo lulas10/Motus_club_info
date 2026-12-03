@@ -71,11 +71,26 @@ class Motus(BoxLayout):
             self.colone -= 1
             self.grille[self.ligne][self.colone].text = ""
     
-    def valider(self, *args):
-        if self.colone == NB_LETTRE:
-            # A faire : vérification du mot
-            self.ligne += 1
-            self.colone = 0
+    def valider(self, *_) -> None:
+            """
+                Valide un mot.
+            """
+            if self.colonne == NOMBRE_LETTRES:
+                mot: str = ''
+                for indice in range(NOMBRE_LETTRES):
+                    mot += self.grille[self.ligne][indice].text
+                self.ligne += 1
+                self.colonne = 0
+    
+    def recommencer(self) -> None:
+        """
+            Recommence une partie en enlevant tout les lettres insérés.
+        """
+        for mot in range(NOMBRE_ESSAIS):
+            for lettre in range(NOMBRE_LETTRES):
+                self.grille[mot][lettre].text = ''
+        self.ligne = 0
+        self.colonne = 0
 
     def colo_lettre(self,liste):
         self.colone = 0
