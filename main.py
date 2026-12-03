@@ -127,7 +127,7 @@ class Motus(BoxLayout):
                 self.grille[self.ligne][self.colonne].background_color = [0,255,0,1]
             self.colonne += 1
 
-    def fin(self, type_de_fin: str):
+    def fin(self, type_de_fin: str) -> None:
         """
             Affiche un popup en cas de fin de partie
         """
