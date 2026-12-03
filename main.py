@@ -2,11 +2,13 @@
     Fichier principal de la branche d'Alper pour l'application mobile Motus.
 """
 from typing import Any
+from pathlib import Path
 from kivy.core.window import Window
 from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.uix.boxlayout import BoxLayout
-from kivy.base import runTouchApp
+from kivy.base import runTouchApp, stopTouchApp
+from kivy.uix.popup import Popup
 
 CHEMIN_IMAGES: str = '.\\button_image\\'
 NOMBRE_ESSAIS: int = 6
@@ -39,6 +41,7 @@ class Motus(BoxLayout):
         self.ligne: int = 0
         self.colonne: int = 0
         self.grille: list[Case] = []
+        self.liste_de_mots = (Path(__file__).parent / 'mots.txt').read_text(encoding='utf-8').split('\n')
         self.add_widget(Label(text = 'Motus'))
         for _ in range(NOMBRE_ESSAIS):
             ligne: BoxLayout = BoxLayout(orientation = 'horizontal')
@@ -123,34 +126,22 @@ class Motus(BoxLayout):
             if reponse == 2:
                 self.grille[self.ligne][self.colonne].background_color = [0,255,0,1]
             self.colonne += 1
-    
-    def fin(self,type_fin):
+
+    def fin(self, type_de_fin: str):
         """
             Affiche un popup en cas de fin de partie
         """
-
-        popupLayout = BoxLayout(orientation = "vertical")
-
-        if type_fin == "victoire":
-            resultat_Label = Label(text= "Tu as réussi !!!\n Reviens demain pour un nouveau mot")
+        popup_layout: BoxLayout = BoxLayout(orientation = 'vertical')
+        if type_de_fin == 'victoire':
+            resultat_label = Label(text= 'Tu as réussi !!!\n Reviens demain pour un nouveau mot')
         else:
-            resultat_Label = Label(text= "Tu as perdu T_T !\n Reviens demain pour un nouveau mot")
-        
-        quit_button = Button(text = "QUIT")
-
-        popupLayout.add_widget(resultat_Label)
-        popupLayout.add_widget(quit_button)
-
-        popup = Popup(title = "FIN",
-                      content = popupLayout,
-                      size =(200, 200))
-        
+            resultat_label = Label(text= 'Tu as perdu T_T !\n Reviens demain pour un nouveau mot')
+        quit_button: Button = Button(text = 'QUIT')
+        popup_layout.add_widget(resultat_label)
+        popup_layout.add_widget(quit_button)
+        popup: Popup = Popup(title = 'FIN', content = popup_layout, size =(200, 200))
         popup.open()
-
-        quit_button.bind(on_press = self.quitter)
-
-    def quitter(*args):
-        stopTouchApp()
+        quit_button.bind(on_press = stopTouchApp)
 
 if __name__ == '__main__':
     Window.size = (300, 600)
