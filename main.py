@@ -2,6 +2,7 @@
     Fichier principal de la branche d'Alper pour l'application mobile Motus.
 """
 from typing import Any
+from pathlib import Path
 from kivy.core.window import Window
 from kivy.uix.button import Button
 from kivy.uix.label import Label
@@ -39,6 +40,7 @@ class Motus(BoxLayout):
         self.ligne: int = 0
         self.colonne: int = 0
         self.grille: list[Case] = []
+        self.liste_de_mots: list[str] = []
         self.add_widget(Label(text = 'Motus'))
         for _ in range(NOMBRE_ESSAIS):
             ligne: BoxLayout = BoxLayout(orientation = 'horizontal')
@@ -59,6 +61,8 @@ class Motus(BoxLayout):
                 ligne.add_widget(self.bouton_image('valider', self.valider, size_hint_x = 2))
             clavier.add_widget(ligne)
         self.add_widget(clavier)
+        mots: str = (Path(__file__).parent / "mots.txt").read_text(encoding="utf-8")
+        self.liste_de_mots = mots.split('\n')
 
     def bouton_image(self, nom: str, action: str, **kwargs: Any) -> Button:
         """
