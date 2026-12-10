@@ -4,6 +4,7 @@
 from typing import Any
 from pathlib import Path
 from random import choice
+from time import sleep
 from kivy.core.window import Window
 from kivy.uix.button import Button
 from kivy.uix.label import Label
@@ -83,6 +84,7 @@ class Motus(BoxLayout):
             Ajoute une lettre.
         """
         if self.ligne < NOMBRE_ESSAIS and self.colonne < NOMBRE_LETTRES:
+            print(lettre)
             self.grille[self.ligne][self.colonne].text = lettre.upper()
             self.colonne += 1
 
@@ -110,6 +112,10 @@ class Motus(BoxLayout):
                 self.colonne = 0
                 if self.ligne == NOMBRE_ESSAIS:
                     self.fin(False)
+        else:
+            print("appel1")
+            self.animation_refus_mot()
+            print("appel2")
 
     def recommencer(self) -> None:
         """
@@ -120,6 +126,16 @@ class Motus(BoxLayout):
                 self.grille[mot][lettre].text = ''
         self.ligne = 0
         self.colonne = 0
+
+    def animation_refus_mot(self):
+        for colone in range(NOMBRE_LETTRES):
+            self.grille[self.ligne][colone].background_color = [255,1,1,2]
+        print("colo rouge")
+        sleep(5)
+        for colone in range(NOMBRE_LETTRES):
+            self.grille[self.ligne][colone].background_color = [1,1,1,1]
+        print("colo normal")
+    
 
     def colorie_lettre(self, liste: list[Any]) -> None:
         """
