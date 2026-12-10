@@ -45,7 +45,7 @@ class Motus(BoxLayout):
         self.grille: list[Case] = []
         self.liste_de_mots: list[str] = (Path(__file__).parent / 'mots.txt').read_text(encoding='utf-8').split('\n')
         self.mot: str = choice(self.liste_de_mots)
-        print(self.mot)
+        Window.size = (300, 600)
         self.add_widget(Label(text = 'Motus'))
         for _ in range(NOMBRE_ESSAIS):
             ligne: BoxLayout = BoxLayout(orientation = 'horizontal')
@@ -102,10 +102,15 @@ class Motus(BoxLayout):
         if self.colonne == NOMBRE_LETTRES:
             mot: str = ''
             for indice in range(NOMBRE_LETTRES):
-                mot += self.grille[self.ligne][indice].text
+                mot += self.grille[self.ligne][indice].text.lower()
             # Vérification si le mot écrit est le mot du jour.
-            self.ligne += 1
-            self.colonne = 0
+            ...
+            # ^^
+            if mot in self.liste_de_mots:
+                self.ligne += 1
+                self.colonne = 0
+                if self.ligne == NOMBRE_ESSAIS:
+                    self.fin(False)
 
     def recommencer(self) -> None:
         """
@@ -119,7 +124,7 @@ class Motus(BoxLayout):
 
     def colorie_lettre(self, liste: list[Any]) -> None:
         """
-            Colorie les cases des lettres en fonction de si c'est vrai.
+            Colorie les cases des lettres en fonction de si les lettres sont vrais.
         """
         self.colonne = 0
         for reponse in liste:
@@ -131,22 +136,27 @@ class Motus(BoxLayout):
                 self.grille[self.ligne][self.colonne].background_color = [0,255,0,1]
             self.colonne += 1
 
-    def fin(self, type_de_fin: str) -> None:
+    def quite(self, *args: Any) -> None:
         """
-            Affiche un popup en cas de fin de partie
+            Quitte l'application proprement.
+        """
+        stopTouchApp()
+
+    def fin(self, type_de_fin: bool) -> None:
+        """
+            Affiche un popup en cas de fin de partie.
         """
         popup_layout: BoxLayout = BoxLayout(orientation = 'vertical')
-        if type_de_fin == 'victoire':
+        if type_de_fin:
             resultat_label = Label(text= 'Tu as réussi !!!\n Reviens demain pour un nouveau mot')
         else:
             resultat_label = Label(text= 'Tu as perdu T_T !\n Reviens demain pour un nouveau mot')
-        quit_button: Button = Button(text = 'QUIT')
+        quit_button: Button = Button(text = 'QUITTER l\'APPLICATION')
         popup_layout.add_widget(resultat_label)
         popup_layout.add_widget(quit_button)
-        popup: Popup = Popup(title = 'FIN', content = popup_layout, size =(200, 200))
+        popup: Popup = Popup(title = 'FIN', content = popup_layout, size = (200, 200))
         popup.open()
-        quit_button.bind(on_press = stopTouchApp)
+        quit_button.bind(on_press = self.quite)
 
 if __name__ == '__main__':
-    Window.size = (300, 600)
     runTouchApp(Motus())
