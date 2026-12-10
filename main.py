@@ -1,7 +1,6 @@
 """
     Fichier principal de la branche d'Alper pour l'application mobile Motus.
 """
-#tkt je fais un test
 from typing import Any
 from pathlib import Path
 from random import choice
