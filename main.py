@@ -3,13 +3,13 @@
 """
 from typing import Any
 from pathlib import Path
+from random import choice
 from kivy.core.window import Window
 from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.uix.boxlayout import BoxLayout
 from kivy.base import runTouchApp, stopTouchApp
 from kivy.uix.popup import Popup
-from random import choice
 
 CHEMIN_IMAGES: str = '.\\button_image\\'
 NOMBRE_ESSAIS: int = 6
