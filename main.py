@@ -9,6 +9,7 @@ from kivy.uix.label import Label
 from kivy.uix.boxlayout import BoxLayout
 from kivy.base import runTouchApp, stopTouchApp
 from kivy.uix.popup import Popup
+from random import choice
 
 CHEMIN_IMAGES: str = '.\\button_image\\'
 NOMBRE_ESSAIS: int = 6
@@ -41,7 +42,9 @@ class Motus(BoxLayout):
         self.ligne: int = 0
         self.colonne: int = 0
         self.grille: list[Case] = []
-        self.liste_de_mots = (Path(__file__).parent / 'mots.txt').read_text(encoding='utf-8').split('\n')
+        self.liste_de_mots: list[str] = (Path(__file__).parent / 'mots.txt').read_text(encoding='utf-8').split('\n')
+        self.mot: str = choice(self.liste_de_mots)
+        print(self.mot)
         self.add_widget(Label(text = 'Motus'))
         for _ in range(NOMBRE_ESSAIS):
             ligne: BoxLayout = BoxLayout(orientation = 'horizontal')
