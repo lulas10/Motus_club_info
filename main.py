@@ -11,7 +11,7 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.base import runTouchApp, stopTouchApp
 from kivy.uix.popup import Popup
 
-CHEMIN_IMAGES: str = '.\\button_image\\'
+CHEMIN_IMAGES: str = '.\\button_image\\' # images pour les lettres du clavier
 NOMBRE_ESSAIS: int = 6
 NOMBRE_LETTRES: int = 5
 
@@ -28,7 +28,7 @@ class Case(Button):
             disabled_color = (1,1,1,1),
             font_size = '32sp',
             **kwargs,
-        )
+        ) # Ne pas chercher à comprendre ce que ça fait.
 
 class Motus(BoxLayout):
     """
@@ -43,7 +43,7 @@ class Motus(BoxLayout):
         self.colonne: int = 0
         self.grille: list[Case] = []
         self.liste_de_mots: list[str] = (Path(__file__).parent / 'mots.txt').read_text(encoding='utf-8').split('\n')
-        self.mot: str = choice(self.liste_de_mots)
+        self.mot: str = choice(self.liste_de_mots) # On choisi le mot du jour de façon aléatoire.
         Window.size = (300, 600)
         self.add_widget(Label(text = 'Motus'))
         for _ in range(NOMBRE_ESSAIS):
@@ -94,26 +94,25 @@ class Motus(BoxLayout):
             self.colonne -= 1
             self.grille[self.ligne][self.colonne].text = ''
 
-    def valider(self, *_) -> None:
+    def valider(self, *_) -> None:              # PLACER LA VERIFICATION QUELQUE PART DANS CETTE FONCTION!
         """
             Valide un mot.
+
+            Objectif : Vérifier si le mot écrit est le mot du jour pour apeller fin() et colorier les cases en utilisant colorie_lettre()
         """
-        if self.colonne == NOMBRE_LETTRES:
+        if self.colonne == NOMBRE_LETTRES:      # On ne veut pas valider un mot qui n'est pas 5 lettres.
             mot: str = ''
             for indice in range(NOMBRE_LETTRES):
-                mot += self.grille[self.ligne][indice].text.lower()
-            # Vérification si le mot écrit est le mot du jour.
-            ...
-            # ^^
-            if mot in self.liste_de_mots:
-                self.ligne += 1
-                self.colonne = 0
-                if self.ligne == NOMBRE_ESSAIS:
-                    self.fin(False)
+                mot += self.grille[self.ligne][indice].text.lower() # On récupère le mot écrit du joueur
+            if mot in self.liste_de_mots:       # Si le mot appartient au dictionnaire...
+                self.ligne += 1                 # On passe à la ligne suivante
+                self.colonne = 0                # On repart de la colonne 0
+                if self.ligne == NOMBRE_ESSAIS: # Si on a épuisé toutes nos vies
+                    self.fin(False)             # Fin de partie, ou False désigne la défaite
 
     def recommencer(self) -> None:
         """
-            Recommence une partie en enlevant tout les lettres insérés.
+            Recommence une partie en enlevant tout les lettres insérés. Fonction inutile.
         """
         for mot in range(NOMBRE_ESSAIS):
             for lettre in range(NOMBRE_LETTRES):
@@ -124,15 +123,18 @@ class Motus(BoxLayout):
     def colorie_lettre(self, liste: list[Any]) -> None:
         """
             Colorie les cases des lettres en fonction de si les lettres sont vrais.
+            0 : La lettre devient grise (lettre inexistant)
+            1 : La lettre devient jaune (lettre au mauvaise endroit)
+            2 : La lettre devient verte (lettre au bon endroit)
         """
         self.colonne = 0
         for reponse in liste:
             if reponse == 0:
-                self.grille[self.ligne][self.colonne].background_color = [1,1,1,2]
+                self.grille[self.ligne][self.colonne].background_color = [1,1,1,2]      # Colorie la lettre en grise
             if reponse == 1:
-                self.grille[self.ligne][self.colonne].background_color = [255,255,0,1]
+                self.grille[self.ligne][self.colonne].background_color = [255,255,0,1]  # Colorie la lettre en jaune
             if reponse == 2:
-                self.grille[self.ligne][self.colonne].background_color = [0,255,0,1]
+                self.grille[self.ligne][self.colonne].background_color = [0,255,0,1]    # Colorie la lettre en verte
             self.colonne += 1
 
     def quite(self, *_: Any) -> None:
@@ -144,6 +146,8 @@ class Motus(BoxLayout):
     def fin(self, type_de_fin: bool) -> None:
         """
             Affiche un popup en cas de fin de partie.
+            True désigne une victoire
+            False désigne une défaite
         """
         popup_layout: BoxLayout = BoxLayout(orientation = 'vertical')
         if type_de_fin:
