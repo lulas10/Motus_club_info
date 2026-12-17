@@ -102,10 +102,19 @@ class Motus(BoxLayout):
             mot: str = ''
             for indice in range(NOMBRE_LETTRES):
                 mot += self.grille[self.ligne][indice].text.lower()
-            # Vérification si le mot écrit est le mot du jour.
-            ...
-            # ^^
             if mot in self.liste_de_mots:
+                # v ZONE DE DANGER v
+                liste: list[int] = []
+                for nombre in range(5):
+                    if mot[nombre] == self.mot[nombre]:
+                        liste.append(2)
+                    elif mot[nombre] in self.mot:
+                        liste.append(1)
+                    else:
+                        liste.append(0)
+                self.colorie_lettre(liste)
+                self.fin(True)
+                # ^ ZONE DE DANGER ^
                 self.ligne += 1
                 self.colonne = 0
                 if self.ligne == NOMBRE_ESSAIS:
