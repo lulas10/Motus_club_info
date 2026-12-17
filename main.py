@@ -1,5 +1,5 @@
 """
-    Fichier principal de la branche d'Alper pour l'application mobile Motus.
+    Fichier principal pour l'application mobile Motus.
 """
 from typing import Any
 from pathlib import Path
@@ -135,7 +135,7 @@ class Motus(BoxLayout):
                 self.grille[self.ligne][self.colonne].background_color = [0,255,0,1]
             self.colonne += 1
 
-    def quite(self, *args: Any) -> None:
+    def quite(self, *_: Any) -> None:
         """
             Quitte l'application proprement.
         """
