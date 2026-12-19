@@ -31,7 +31,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install git+https://github.com/kivy/buildozer
-          pip install legacy-cgi setutools cython==0.29.34
+          pip install legacy-cgi setuptools cython==0.29.34
 
       - name: Cache Buildozer
         uses: actions/cache@v4
