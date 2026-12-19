@@ -41,6 +41,35 @@ jobs:
             .buildozer
           key: buildozer-v2-${{ hashFiles('buildozer.spec') }}
 
+      - name: Préparer le SDK Android avec des outils stables
+        run: |
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          mkdir -p "$SDK"
+          cd "$SDK"
+
+          # Même gestionnaire de SDK que celui utilisé par Buildozer
+          if [ ! -x tools/bin/sdkmanager ]; then
+            curl -fsSL -o cmdtools.zip \
+              https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip
+            unzip -q cmdtools.zip
+          fi
+
+          # Licences
+          yes | tools/bin/sdkmanager --sdk_root="$SDK" --licenses > /dev/null || true
+
+          # Dernière version de build-tools SANS les versions "rc"
+          BT=$(tools/bin/sdkmanager --sdk_root="$SDK" --list 2>/dev/null \
+               | grep -oE 'build-tools;[0-9]+\.[0-9]+\.[0-9]+ ' \
+               | sed 's/build-tools;//' | sort -V | tail -1 | tr -d ' ')
+          echo "build-tools stable choisi : $BT"
+
+          yes | tools/bin/sdkmanager --sdk_root="$SDK" \
+            "platform-tools" "build-tools;$BT" "platforms;android-36" || true
+
+          # Vérification : le job s'arrête ici si l'installation a échoué
+          ls "$SDK/build-tools"
+          test -d "$SDK/platforms/android-36"
+
       - name: Compiler l'APK
         run: buildozer -v android debug
 
