@@ -4,14 +4,15 @@
 from typing import Any
 from pathlib import Path
 from random import choice
+from kivy.app import App
 from kivy.core.window import Window
+from kivy.utils import platform
 from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.uix.boxlayout import BoxLayout
-from kivy.base import runTouchApp, stopTouchApp
 from kivy.uix.popup import Popup
 
-CHEMIN_IMAGES: str = '.\\button_image\\' # images pour les lettres du clavier
+CHEMIN_IMAGES: Path = Path(__file__).parent / 'button_image' # images pour les lettres du clavier
 NOMBRE_ESSAIS: int = 6
 NOMBRE_LETTRES: int = 5
 
@@ -42,9 +43,10 @@ class Motus(BoxLayout):
         self.ligne: int = 0
         self.colonne: int = 0
         self.grille: list[Case] = []
-        self.liste_de_mots: list[str] = (Path(__file__).parent / 'mots.txt').read_text(encoding='utf-8').split('\n')
+        self.liste_de_mots: list[str] = (Path(__file__).parent / 'mots.txt').read_text(encoding='utf-8').splitlines()
         self.mot: str = choice(self.liste_de_mots) # On choisi le mot du jour de façon aléatoire.
-        Window.size = (300, 600)
+        if platform != 'android':               # Sur téléphone, l'app occupe tout l'écran
+            Window.size = (300, 600)
         self.add_widget(Label(text = 'Motus'))
         for _ in range(NOMBRE_ESSAIS):
             ligne: BoxLayout = BoxLayout(orientation = 'horizontal')
@@ -71,8 +73,8 @@ class Motus(BoxLayout):
             Ajoute l'image dédié à la lettre du clavier.
         """
         bouton: Button = Button(
-            background_normal = f'{CHEMIN_IMAGES}{nom}_light.png',
-            background_down = f'{CHEMIN_IMAGES}{nom}_dark.png',
+            background_normal = str(CHEMIN_IMAGES / f'{nom}_light.png'),
+            background_down = str(CHEMIN_IMAGES / f'{nom}_dark.png'),
             **kwargs,
         )
         bouton.bind(on_press = action)
@@ -130,18 +132,18 @@ class Motus(BoxLayout):
         self.colonne = 0
         for reponse in liste:
             if reponse == 0:
-                self.grille[self.ligne][self.colonne].background_color = [1,1,1,2]      # Colorie la lettre en grise
+                self.grille[self.ligne][self.colonne].background_color = [0.5,0.5,0.5,1]      # Colorie la lettre en grise
             if reponse == 1:
-                self.grille[self.ligne][self.colonne].background_color = [255,255,0,1]  # Colorie la lettre en jaune
+                self.grille[self.ligne][self.colonne].background_color = [1,1,0,1]  # Colorie la lettre en jaune
             if reponse == 2:
-                self.grille[self.ligne][self.colonne].background_color = [0,255,0,1]    # Colorie la lettre en verte
+                self.grille[self.ligne][self.colonne].background_color = [0,1,0,1]    # Colorie la lettre en verte
             self.colonne += 1
 
     def quite(self, *_: Any) -> None:
         """
             Quitte l'application proprement.
         """
-        stopTouchApp()
+        App.get_running_app().stop()
 
     def fin(self, type_de_fin: bool) -> None:
         """
@@ -157,9 +159,13 @@ class Motus(BoxLayout):
         quit_button: Button = Button(text = 'QUITTER l\'APPLICATION')
         popup_layout.add_widget(resultat_label)
         popup_layout.add_widget(quit_button)
-        popup: Popup = Popup(title = 'FIN', content = popup_layout, size = (200, 200))
+        popup: Popup = Popup(title = 'FIN', content = popup_layout, size_hint = (0.8, 0.4), auto_dismiss = False)
         popup.open()
         quit_button.bind(on_press = self.quite)
 
+class MotusApp(App):
+    def build(self) -> Motus:
+        return Motus()
+
 if __name__ == '__main__':
-    runTouchApp(Motus())
+    MotusApp().run()
