@@ -45,6 +45,7 @@ class Motus(BoxLayout):
         self.grille: list[Case] = []
         self.liste_de_mots: list[str] = (Path(__file__).parent / 'mots.txt').read_text(encoding='utf-8').splitlines()
         self.mot: str = choice(self.liste_de_mots) # On choisi le mot du jour de façon aléatoire.
+        print(self.mot)
         if platform != 'android':               # Sur téléphone, l'app occupe tout l'écran
             Window.size = (300, 600)
         self.add_widget(Label(text = 'Motus'))
@@ -107,6 +108,17 @@ class Motus(BoxLayout):
             for indice in range(NOMBRE_LETTRES):
                 mot += self.grille[self.ligne][indice].text.lower() # On récupère le mot écrit du joueur
             if mot in self.liste_de_mots:       # Si le mot appartient au dictionnaire...
+                liste_lettre_correct = []
+                for i in range(NOMBRE_LETTRES):
+                    if mot[i] == self.mot[i]:
+                        liste_lettre_correct.append(2)
+                    elif mot[i] in self.mot:
+                        liste_lettre_correct.append(1)
+                    else:
+                        liste_lettre_correct.append(0)
+                self.colorie_lettre(liste_lettre_correct)
+                if liste_lettre_correct == [2,2,2,2,2]:
+                    self.fin(True)
                 self.ligne += 1                 # On passe à la ligne suivante
                 self.colonne = 0                # On repart de la colonne 0
                 if self.ligne == NOMBRE_ESSAIS: # Si on a épuisé toutes nos vies
